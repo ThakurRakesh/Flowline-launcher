@@ -1,16 +1,54 @@
-# Memory Management
+# Memory Management: Flowline-launcher
+
+This file uses code from branch `main` of this repository.
+The generator scanned the code and found the examples below. Each example shows where, when, why, how, a test, the impact, and the pros and cons.
+All text uses ASD-STE100 Simplified Technical English.
+
+Code files scanned: 0. Languages: no code files.
+
+## Summary
+
+| Item | Found | Main file |
+|------|-------|-----------|
+| (none) | 0 | - |
+
+## Found in this repository
+
+NOTE: The generator found no items of this topic in the code on this branch.
+
+## Not used yet in this repository
+
+| Item | Consider it when |
+|------|------------------|
+| IDisposable implementations | Use it when a class holds a stream, a connection, a timer, or a native handle. |
+| using / await using | Use it for each disposable object with a short life. |
+| Event subscriptions (+=) | Use events to react to changes. |
+| HttpClient creation | Create HttpClient through `IHttpClientFactory` or keep one static instance. |
+| Static mutable collections | Avoid static collections that grow. |
+| ArrayPool / buffer reuse | Use it for large temporary buffers in hot paths. |
+| Large byte arrays | Avoid large `byte[]` allocations in loops. |
+| Streams | Use streams for files and large data. |
+| Timers | Stop and dispose each timer when the owner closes. |
+| GC.Collect calls | Do not call GC.Collect in normal code. |
+
+---
+
+## Reference (general rules)
+
+The rules below apply to all repositories.
+
 
 .NET uses a garbage collector (GC) to release managed memory.
 You must still release unmanaged resources and stop memory leaks.
 
-## How the GC works
+### How the GC works
 
 1. The GC puts new objects in generation 0.
 2. Objects that stay alive move to generation 1 and then to generation 2.
 3. Objects of 85,000 bytes or more go to the Large Object Heap (LOH).
 4. A generation 2 collection takes more time. Keep long-life objects to a minimum.
 
-## Release resources
+### Release resources
 
 1. Use `using` or `await using` for each `IDisposable` or `IAsyncDisposable` object.
 2. Implement `IDisposable` if your class holds a stream, a connection, or a native handle.
@@ -21,7 +59,7 @@ await using var connection = new SqlConnection(connectionString);
 await connection.OpenAsync(ct);
 ```
 
-## Stop memory leaks
+### Stop memory leaks
 
 1. Unsubscribe from events when the subscriber closes.
 2. Stop and dispose timers when the page or service stops.
@@ -30,7 +68,7 @@ await connection.OpenAsync(ct);
 5. Use `IHttpClientFactory`. Do not create a new `HttpClient` for each call.
 6. In MAUI and Blazor, release handlers in `OnDisappearing` or `Dispose`.
 
-## Reduce allocations
+### Reduce allocations
 
 1. Use `Span<T>`, `stackalloc`, and `ArrayPool<T>` in hot paths.
 2. Use `StringBuilder` to join strings in loops.
@@ -38,21 +76,22 @@ await connection.OpenAsync(ct);
 4. Use `ValueTask` for async methods that often finish at once.
 5. Stream large files. Do not load the full file into memory.
 
-## Mobile rules (MAUI and Android)
+### Mobile rules (MAUI and Android)
 
 1. Resize images before you show them.
 2. Release bitmaps and media players when the screen closes.
 3. Test on a low-memory device.
 
-## Diagnose
+### Diagnose
 
 1. Use `dotnet-counters` to watch GC and memory.
 2. Use `dotnet-gcdump` or the Visual Studio memory profiler to find leaks.
 3. Compare two snapshots. Look for objects that increase in count.
 
-## Checklist
+### Checklist
 
 1. Each `IDisposable` object is disposed.
 2. Each event subscription has an unsubscribe.
 3. Each cache has a size limit.
 4. Large files are streamed.
+
