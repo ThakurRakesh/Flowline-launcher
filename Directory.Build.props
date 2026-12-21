@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <LangVersion>latest</LangVersion>
+    <Authors>Rakesh Kumar</Authors>
+    <Copyright>Copyright (c) 2026 Rakesh Kumar. All rights reserved.</Copyright>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationId>com.thakurrakesh.flowline</ApplicationId>
+    <ApplicationTitle>Flowline</ApplicationTitle>
+    <ApplicationVersion>1</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <RootNamespace>Flowline</RootNamespace>
+    <!-- Size + reverse-engineering hardening: full trimming, R8 shrinking, release AOT -->
+    <TrimMode>full</TrimMode>
+    <AndroidLinkTool Condition="'$(Configuration)' == 'Release'">r8</AndroidLinkTool>
+    <AndroidPackageFormat Condition="'$(Configuration)' == 'Release'">apk</AndroidPackageFormat>
+    <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release'">android-arm64;android-arm</RuntimeIdentifiers>
+    <AndroidEnableProfiledAot Condition="'$(Configuration)' == 'Release'">true</AndroidEnableProfiledAot>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <!-- Anti-tamper: SHA-256 of the release signing certificate (pass -p:FlowlineSignerSha256=...) -->
+    <FlowlineSignerSha256 Condition="'$(FlowlineSignerSha256)' == ''"></FlowlineSignerSha256>
+  </PropertyGroup>
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>SignerSha256</_Parameter1>
+      <_Parameter2>$(FlowlineSignerSha256)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Flowline.Core\Flowline.Core.csproj" />
+  </ItemGroup>
+</Project>

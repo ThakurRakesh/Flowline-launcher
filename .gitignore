@@ -1,0 +1,9 @@
+bin/
+obj/
+*.keystore
+*.jks
+*.apk
+*.aab
+.vs/
+*.user
+TestResults/
