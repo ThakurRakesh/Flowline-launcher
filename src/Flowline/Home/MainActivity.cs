@@ -21,7 +21,7 @@ using MediaController = Android.Media.Session.MediaController;
 
 namespace Flowline.Home;
 
-[Activity(Label = "Flowline", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
+[Activity(Label = "Flowline", MainLauncher = true, Theme = "@android:style/Theme.DeviceDefault.Light.NoActionBar", Exported = true, LaunchMode = LaunchMode.SingleTask,
     StateNotNeeded = true, ClearTaskOnLaunch = true, ExcludeFromRecents = true,
     WindowSoftInputMode = SoftInput.AdjustResize, ScreenOrientation = ScreenOrientation.FullUser,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Density)]
@@ -39,7 +39,8 @@ public sealed class MainActivity : Activity
     private DrawerAdapter _drawerAdapter = null!;
     private WaveAlphabetView _alpha = null!;
     private EditText _searchBox = null!;
-    private WidgetController _widgetCtl = null!;
+    private WidgetController? _widgetCtl;
+    private bool _uiReady;
     private GestureDetector _gestures = null!;
     private readonly Handler _ui = new(Looper.MainLooper!);
     private bool _headphones, _showHidden, _downOnRow;
@@ -49,11 +50,15 @@ public sealed class MainActivity : Activity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        Window!.SetDecorFitsSystemWindows(false);
-        Window.SetStatusBarColor(Android.Graphics.Color.Transparent);
-        Window.SetNavigationBarColor(Android.Graphics.Color.Transparent);
         _ = new IconCache(this);
-        BuildUi();
+        try { BuildUi(); _uiReady = true; }
+        catch (Exception ex)
+        {
+            FlowApp.Log("BuildUi", ex);
+            // Safe fallback: never leave the user without a home screen. Reset the theme and try once more.
+            try { FlowApp.Instance.Settings.Theme = new ThemeSettings(); BuildUi(); _uiReady = true; }
+            catch (Exception ex2) { FlowApp.Log("BuildUi fallback", ex2); ShowMinimalHome(); return; }
+        }
 
         if (!IntegrityGuard.IsTrusted(this)) { ShowTampered(); return; }
 
@@ -67,7 +72,7 @@ public sealed class MainActivity : Activity
             SeedFavoritesIfEmpty();
             RefreshAll();
             if (!FlowApp.Instance.Settings.OnboardingDone) Onboarding();
-            if (Intent?.Action == ActionManageWidgets) _widgetCtl.ShowManager(GoHome);
+            if (Intent?.Action == ActionManageWidgets) _widgetCtl?.ShowManager(GoHome);
         }));
 
         FlowApp.Instance.Apps.Changed += OnAppsChanged;
@@ -86,20 +91,21 @@ public sealed class MainActivity : Activity
         base.OnDestroy();
     }
 
-    private void OnAppsChanged() => RunOnUiThread(RefreshAll);
-    private void OnNotifs() => RunOnUiThread(() => { RefreshFavorites(); RefreshMedia(); });
-    private void OnSettingsChanged() => RunOnUiThread(() => { if (ThemeStamp() != _themeStamp) Recreate(); else RefreshAll(); });
+    private void OnAppsChanged() => RunOnUiThread(() => { if (_uiReady) Ui.Safe(RefreshAll); });
+    private void OnNotifs() => RunOnUiThread(() => { if (_uiReady) Ui.Safe(() => { RefreshFavorites(); RefreshMedia(); }); });
+    private void OnSettingsChanged() => RunOnUiThread(() => { if (!_uiReady) return; if (ThemeStamp() != _themeStamp) Recreate(); else Ui.Safe(RefreshAll); });
 
-    protected override void OnStart() { base.OnStart(); _widgetCtl.Start(); }
-    protected override void OnStop() { base.OnStop(); _widgetCtl.Stop(); }
+    protected override void OnStart() { base.OnStart(); _widgetCtl?.Start(); }
+    protected override void OnStop() { base.OnStop(); _widgetCtl?.Stop(); }
 
     protected override void OnResume()
     {
         base.OnResume();
+        if (!_uiReady) return;
         if (ThemeStamp() != _themeStamp) { Recreate(); return; }
-        TickClock();
-        RefreshMedia();
-        RefreshSuggestions();
+        Ui.Safe(TickClock);
+        Ui.Safe(RefreshMedia);
+        Ui.Safe(RefreshSuggestions);
         _bg.Visibility = ViewStates.Visible;
     }
 
@@ -109,7 +115,8 @@ public sealed class MainActivity : Activity
     protected override void OnNewIntent(Intent? intent)
     {
         base.OnNewIntent(intent);
-        if (intent?.Action == ActionManageWidgets) { Sheet.CloseAll(); _widgetCtl.ShowManager(GoHome); return; }
+        if (!_uiReady) return;
+        if (intent?.Action == ActionManageWidgets) { Sheet.CloseAll(); _widgetCtl?.ShowManager(GoHome); return; }
         GoHome();
     }
 
@@ -123,6 +130,7 @@ public sealed class MainActivity : Activity
 #pragma warning disable CS0672, CA1422
     public override void OnBackPressed()
     {
+        if (!_uiReady) return;
         if (Sheet.CloseTop()) return;
         if (_search.Visibility == ViewStates.Visible) { HideSearch(); return; }
         if (_drawer.Visibility == ViewStates.Visible) { HideDrawer(); return; }
@@ -133,7 +141,7 @@ public sealed class MainActivity : Activity
     protected override void OnActivityResult(int requestCode, [GeneratedEnum] Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data);
-        Ui.Safe(() => _widgetCtl.OnActivityResult(requestCode, resultCode));
+        Ui.Safe(() => _widgetCtl?.OnActivityResult(requestCode, resultCode));
     }
 
     private static string ThemeStamp()
@@ -151,9 +159,7 @@ public sealed class MainActivity : Activity
         _themeStamp = ThemeStamp();
         var t = FlowApp.Instance.Settings.Theme;
         if (t.UseWallpaper) Window!.AddFlags(WindowManagerFlags.ShowWallpaper); else Window!.ClearFlags(WindowManagerFlags.ShowWallpaper);
-        var ctrl = Window.InsetsController;
-        ctrl?.SetSystemBarsAppearance(Ui.P.Dark ? 0 : (int)(WindowInsetsControllerAppearance.LightStatusBars | WindowInsetsControllerAppearance.LightNavigationBars),
-            (int)(WindowInsetsControllerAppearance.LightStatusBars | WindowInsetsControllerAppearance.LightNavigationBars));
+        WindowCompat.EdgeToEdge(Window, Ui.P.Dark);
 
         _root = new FrameLayout(this);
         _bg = new LiveBackgroundView(this);
@@ -209,10 +215,10 @@ public sealed class MainActivity : Activity
 
         // Drawer (all apps) + wave alphabet
         _drawer = new FrameLayout(this) { Visibility = ViewStates.Gone };
-        _drawer.SetBackgroundColor(Ui.C(Ui.P.Bg, 245));
+        _drawer.SetBackgroundColor(Ui.C(Ui.P.Bg));
         _drawerList = new ListView(this) { Divider = null, VerticalScrollBarEnabled = false, FastScrollEnabled = false };
         _drawerList.SetPadding(0, Ui.Dp(this, 8), Ui.Dp(this, 40), Ui.Dp(this, 24));
-        _drawerList.SetClipToPadding(false);
+        _drawerList.SetClipToPadding(true);
         _drawerAdapter = new DrawerAdapter(this);
         _drawerList.Adapter = _drawerAdapter;
         _drawer.AddView(_drawerList, Match());
@@ -226,7 +232,7 @@ public sealed class MainActivity : Activity
 
         // Search overlay
         _search = new FrameLayout(this) { Visibility = ViewStates.Gone };
-        _search.SetBackgroundColor(Ui.C(Ui.P.Bg, 250));
+        _search.SetBackgroundColor(Ui.C(Ui.P.Bg));
         var sCol = Ui.Column(this, 8);
         sCol.SetPadding(Ui.Dp(this, 16), Ui.Dp(this, 16), Ui.Dp(this, 16), Ui.Dp(this, 8));
         var sTop = Ui.Row(this, 8);
@@ -306,10 +312,10 @@ public sealed class MainActivity : Activity
     {
         public WindowInsets OnApplyWindowInsets(View v, WindowInsets insets)
         {
-            var bars = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.Ime());
-            content.SetPadding(content.PaddingLeft, bars.Top, content.PaddingRight, bars.Bottom);
-            list.SetPadding(list.PaddingLeft, bars.Top + 16, list.PaddingRight, bars.Bottom + 24);
-            search.SetPadding(search.PaddingLeft, bars.Top + 16, search.PaddingRight, bars.Bottom + 8);
+            var bars = WindowCompat.Bars(insets);
+            content.SetPadding(content.PaddingLeft, bars.T, content.PaddingRight, bars.B);
+            list.SetPadding(list.PaddingLeft, bars.T + 16, list.PaddingRight, bars.B + 24);
+            search.SetPadding(search.PaddingLeft, bars.T + 16, search.PaddingRight, bars.B + 8);
             return insets;
         }
     }
@@ -348,7 +354,7 @@ public sealed class MainActivity : Activity
     private void HomeMenu()
     {
         var s = Sheet.Show(_root, "Home");
-        s.Item("Widgets", () => { s.Close(); _widgetCtl.ShowManager(GoHome); }, "Add, reorder, resize, remove");
+        s.Item("Widgets", () => { s.Close(); _widgetCtl?.ShowManager(GoHome); }, "Add, reorder, resize, remove");
         s.Item("Theme Studio", () => { s.Close(); OpenSettings("theme"); }, "Live themes, colours, fonts, icons");
         s.Item("Wallpaper", () => { s.Close(); Start(Intent.CreateChooser(new Intent(Intent.ActionSetWallpaper), "Wallpaper")); });
         s.Item("Flowline settings", () => { s.Close(); OpenSettings(); });
@@ -409,11 +415,11 @@ public sealed class MainActivity : Activity
     // ===================================================================== Data → views
     private void RefreshAll()
     {
-        if (!FlowApp.Instance.Apps.Loaded) return;
+        if (!_uiReady || !FlowApp.Instance.Apps.Loaded) return;
         RefreshFavorites();
         RefreshSuggestions();
         RefreshMedia();
-        _widgetCtl.Rebuild();
+        Ui.Safe(() => _widgetCtl?.Rebuild());
         _drawerAdapter.Rebuild(_showHidden);
         _alpha.SetLetters(VisibleApps().Select(a => a.SectionLetter));
     }
@@ -1000,6 +1006,17 @@ public sealed class MainActivity : Activity
     }
 
     private void HideLoader() => _loader.Visibility = ViewStates.Gone;
+
+    /// <summary>Last-resort screen: plain text list of apps, so the phone is always usable.</summary>
+    private void ShowMinimalHome()
+    {
+        var list = new ListView(this);
+        var apps = FlowApp.Instance.Apps.All.ToList();
+        if (apps.Count == 0) { try { FlowApp.Instance.Apps.Reload(); apps = FlowApp.Instance.Apps.All.ToList(); } catch { } }
+        list.Adapter = new ArrayAdapter<string>(this, Android.Resource.Layout.SimpleListItem1, apps.Select(a => a.Label).ToList());
+        list.ItemClick += (_, e) => Ui.Safe(() => FlowApp.Instance.Apps.Launch(apps[e.Position]));
+        SetContentView(list);
+    }
 
     private void ShowTampered()
     {

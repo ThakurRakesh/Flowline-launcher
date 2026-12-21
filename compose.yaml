@@ -1,0 +1,6 @@
+# docker compose run --rm build   → builds, tests and drops the release APK into ./out
+services:
+  build:
+    build: .
+    volumes:
+      - ./out:/out

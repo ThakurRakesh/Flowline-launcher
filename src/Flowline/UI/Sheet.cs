@@ -58,15 +58,30 @@ public sealed class Sheet : FrameLayout
         int maxW = Ui.Dp(c, 560);
         int screenW = c.Resources!.DisplayMetrics!.WidthPixels;
         var lp = new LayoutParams(Math.Min(screenW - Ui.Dp(c, 16), maxW), ViewGroup.LayoutParams.WrapContent,
-            GravityFlags.Bottom | GravityFlags.CenterHorizontal) { BottomMargin = Ui.Dp(c, 8) };
+            GravityFlags.Bottom | GravityFlags.CenterHorizontal) { BottomMargin = Ui.Dp(c, 8) + NavInset(host) };
         AddView(card, lp);
         scroll.LayoutParameters!.Height = ViewGroup.LayoutParams.WrapContent;
         card.SetMinimumHeight(Ui.Dp(c, 120));
         scroll.ViewTreeObserver!.GlobalLayout += (_, _) =>
         {
-            int max = (int)(c.Resources!.DisplayMetrics!.HeightPixels * 0.78);
+            int max = (int)(c.Resources!.DisplayMetrics!.HeightPixels * 0.72);
             if (scroll.Height > max) { scroll.LayoutParameters!.Height = max; scroll.RequestLayout(); }
         };
+    }
+
+    /// <summary>Keeps the card above the gesture / 3-button navigation bar and the keyboard.</summary>
+    private static int NavInset(View host)
+    {
+        int fromHost = 0;
+        try { if (host.RootWindowInsets is { } i) fromHost = WindowCompat.Bars(i).B; } catch { }
+        if (fromHost == 0) fromHost = WindowCompat.LastBottom;
+        if (fromHost == 0) // insets not dispatched yet: fall back to the platform navigation bar height
+        {
+            var res = host.Context!.Resources!;
+            int id = res.GetIdentifier("navigation_bar_height", "dimen", "android");
+            if (id > 0) fromHost = res.GetDimensionPixelSize(id);
+        }
+        return fromHost;
     }
 
     public static Sheet Show(FrameLayout host, string title, Action? onHome = null)

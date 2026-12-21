@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Flowline.Core/Flowline.Core.csproj" />
+    <Project Path="src/Flowline/Flowline.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Flowline.Tests/Flowline.Tests.csproj" />
+  </Folder>
+</Solution>

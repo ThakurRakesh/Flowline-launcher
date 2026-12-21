@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" font-family="DM Sans, Segoe UI, sans-serif">
+  <rect width="880" height="520" fill="#F2F5F7"/>
+  <style>
+    .box{fill:#F8FAFC;stroke:#D8E2EA;stroke-width:1.5;rx:14}
+    .core{fill:#EBF0F4;stroke:#5B8FA8;stroke-width:1.5}
+    .t{fill:#3D5061;font-size:15px;font-weight:600}
+    .s{fill:#7A96AA;font-size:12px}
+    .h{fill:#1E3345;font-size:20px;font-family:Georgia,serif}
+    .a{stroke:#7BAEC4;stroke-width:1.6;fill:none;marker-end:url(#m)}
+  </style>
+  <defs><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z" fill="#7BAEC4"/></marker></defs>
+  <text x="30" y="40" class="h">Flowline Launcher — architecture</text>
+
+  <text x="30" y="80" class="s">ANDROID APP  (src/Flowline · .NET 10 for Android)</text>
+  <rect x="30" y="92" width="250" height="86" class="box"/>
+  <text x="46" y="118" class="t">MainActivity (home)</text>
+  <text x="46" y="138" class="s">favourites · wave A–Z drawer · search</text>
+  <text x="46" y="156" class="s">gestures · media card · Flow AI row</text>
+
+  <rect x="300" y="92" width="250" height="86" class="box"/>
+  <text x="316" y="118" class="t">WidgetController</text>
+  <text x="316" y="138" class="s">AppWidgetHost · picker · stack/column</text>
+  <text x="316" y="156" class="s">reorder · resize · remove</text>
+
+  <rect x="570" y="92" width="280" height="86" class="box"/>
+  <text x="586" y="118" class="t">SettingsActivity</text>
+  <text x="586" y="138" class="s">Theme Studio (live preview) · Focus</text>
+  <text x="586" y="156" class="s">Backup · Security · Gestures · Permissions</text>
+
+  <rect x="30" y="196" width="250" height="70" class="box"/>
+  <text x="46" y="222" class="t">UI kit</text>
+  <text x="46" y="242" class="s">LiveBackgroundView · WaveAlphabet · Sheet</text>
+
+  <rect x="300" y="196" width="250" height="70" class="box"/>
+  <text x="316" y="222" class="t">Data</text>
+  <text x="316" y="242" class="s">AppRepository (LauncherApps) · IconCache</text>
+
+  <rect x="570" y="196" width="280" height="70" class="box"/>
+  <text x="586" y="222" class="t">Services</text>
+  <text x="586" y="242" class="s">Notification listener · Accessibility (lock)</text>
+
+  <rect x="30" y="284" width="820" height="56" class="box"/>
+  <text x="46" y="309" class="t">Security</text>
+  <text x="46" y="328" class="s">SecureStore (AES-256-GCM, key in Android Keystore) · IntegrityGuard (signer SHA-256) · Guards (PIN / biometric / owner, rate-limited)</text>
+
+  <text x="30" y="378" class="s">SHARED CORE  (src/Flowline.Core · plain .NET 10, unit-tested)</text>
+  <rect x="30" y="390" width="190" height="96" class="core" rx="14"/>
+  <text x="46" y="416" class="t">Search</text>
+  <text x="46" y="436" class="s">FuzzyMatcher</text><text x="46" y="452" class="s">Calculator</text><text x="46" y="468" class="s">UnitConverter</text>
+  <rect x="236" y="390" width="190" height="96" class="core" rx="14"/>
+  <text x="252" y="416" class="t">Flow AI</text>
+  <text x="252" y="436" class="s">SuggestionEngine</text><text x="252" y="452" class="s">on-device, offline</text>
+  <rect x="442" y="390" width="190" height="96" class="core" rx="14"/>
+  <text x="458" y="416" class="t">Crypto</text>
+  <text x="458" y="436" class="s">CryptoBox AES-GCM</text><text x="458" y="452" class="s">ML-DSA-65 seal</text><text x="458" y="468" class="s">RateLimiter</text>
+  <rect x="648" y="390" width="202" height="96" class="core" rx="14"/>
+  <text x="664" y="416" class="t">Settings + Themes</text>
+  <text x="664" y="436" class="s">SettingsStore (never-throw)</text><text x="664" y="452" class="s">Palettes · UsageBreaker</text>
+
+  <path class="a" d="M155 340 V388"/><path class="a" d="M425 340 V388"/><path class="a" d="M740 340 V388"/>
+</svg>

@@ -37,7 +37,6 @@ public sealed class SettingsActivity : Activity
     protected override void OnCreate(Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);
-        Window!.SetDecorFitsSystemWindows(false);
         _pages.Push("root");
         var start = Intent?.GetStringExtra("page");
         if (!string.IsNullOrEmpty(start)) _pages.Push(start);
@@ -66,9 +65,7 @@ public sealed class SettingsActivity : Activity
     private void Render()
     {
         Ui.Refresh(this);
-        Window!.SetStatusBarColor(Android.Graphics.Color.Transparent);
-        Window.InsetsController?.SetSystemBarsAppearance(Ui.P.Dark ? 0 : (int)(WindowInsetsControllerAppearance.LightStatusBars | WindowInsetsControllerAppearance.LightNavigationBars),
-            (int)(WindowInsetsControllerAppearance.LightStatusBars | WindowInsetsControllerAppearance.LightNavigationBars));
+        WindowCompat.EdgeToEdge(Window!, Ui.P.Dark);
         _root = new FrameLayout(this);
         _root.SetBackgroundColor(Ui.C(Ui.P.Bg));
         var col = Ui.Column(this);
@@ -128,8 +125,8 @@ public sealed class SettingsActivity : Activity
     {
         public WindowInsets OnApplyWindowInsets(View view, WindowInsets insets)
         {
-            var b = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.Ime());
-            v.SetPadding(b.Left, b.Top, b.Right, b.Bottom);
+            var b = WindowCompat.Bars(insets);
+            v.SetPadding(b.L, b.T, b.R, b.B);
             return insets;
         }
     }
