@@ -12,7 +12,7 @@
     <RootNamespace>Flowline</RootNamespace>
     <!-- Size + reverse-engineering hardening: full trimming, R8 shrinking, release AOT -->
     <TrimMode>full</TrimMode>
-    <AndroidLinkTool>r8</AndroidLinkTool>
+    <AndroidLinkTool Condition="'$(Configuration)' == 'Release'">r8</AndroidLinkTool>
     <AndroidPackageFormat Condition="'$(Configuration)' == 'Release'">apk</AndroidPackageFormat>
     <RuntimeIdentifiers Condition="'$(Configuration)' == 'Release'">android-arm64;android-arm</RuntimeIdentifiers>
     <AndroidEnableProfiledAot Condition="'$(Configuration)' == 'Release'">true</AndroidEnableProfiledAot>
