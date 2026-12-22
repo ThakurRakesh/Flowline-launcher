@@ -13,8 +13,10 @@ public sealed record NotifItem(string Key, string Package, string Title, string 
 /// Notification access powers inline previews, badges, direct reply on the home screen and the media card.
 /// Everything stays on the phone; nothing is logged or sent anywhere.
 /// </summary>
+#if !FLOWLINE_SIDELOAD
 [Service(Label = "Flowline notifications", Permission = "android.permission.BIND_NOTIFICATION_LISTENER_SERVICE", Exported = true)]
 [IntentFilter(new[] { "android.service.notification.NotificationListenerService" })]
+#endif
 public sealed class FlowNotificationService : NotificationListenerService
 {
     public static FlowNotificationService? Current { get; private set; }
@@ -22,8 +24,16 @@ public sealed class FlowNotificationService : NotificationListenerService
     private static Dictionary<string, List<NotifItem>> _byPackage = new();
     public static event Action? Changed;
 
+    /// <summary>False in the sideload build, which ships without the notification listener.</summary>
+#if FLOWLINE_SIDELOAD
+    public const bool Available = false;
+#else
+    public const bool Available = true;
+#endif
+
     public static bool IsEnabled(Context c)
     {
+        if (!Available) return false;
         var flat = Android.Provider.Settings.Secure.GetString(c.ContentResolver, "enabled_notification_listeners") ?? "";
         return flat.Contains(c.PackageName!);
     }
@@ -91,7 +101,7 @@ public sealed class FlowNotificationService : NotificationListenerService
     {
         try
         {
-            if (!IsEnabled(c)) return Array.Empty<MediaController>();
+            if (!Available || !IsEnabled(c)) return Array.Empty<MediaController>();
             var msm = (MediaSessionManager)c.GetSystemService(Context.MediaSessionService)!;
             return msm.GetActiveSessions(new ComponentName(c, Java.Lang.Class.FromType(typeof(FlowNotificationService)))) ?? (IList<MediaController>)Array.Empty<MediaController>();
         }

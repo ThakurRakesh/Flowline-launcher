@@ -1,5 +1,7 @@
 # Flowline Launcher
 
+<img src="docs/images/app-icon.png" width="96" alt="Flowline app icon">
+
 A calm, one-handed Android home screen built in **.NET 10 for Android**. It takes the ideas that make
 Niagara Launcher pleasant to use — one list, a wave alphabet, notifications right on the home screen — and adds
 the best parts of Lawnchair, Smart Launcher, Kvaesitso and Nova, plus live animated themes and an offline,
@@ -54,7 +56,7 @@ on-device suggestion model.
 - **Backups:** AES-256-GCM with a password key from PBKDF2-SHA256 (600,000 rounds). Where the phone's crypto provider supports it, backups are also sealed with an **ML-DSA-65 (FIPS 204) post-quantum signature**; otherwise that step is skipped and noted in the app.
 - **PIN / owner account:** stored only as salted PBKDF2 hashes (cannot be decrypted). Wrong attempts are rate-limited: 5 tries, then 30 s, doubling up to 1 h.
 - **Binary protection ("DLL locks"):** release builds use full IL trimming, R8 shrinking, profiled AOT compilation and APK signing. At every start an **integrity check** compares the APK signing certificate's SHA-256 with the one baked in at build time; a re-signed (modified) copy refuses to run and exits cleanly. It never deletes or corrupts anything.
-- **Privacy:** no analytics, no ads, no network calls of its own. Notification, usage and accessibility access are optional; the accessibility service is used only to lock the screen.
+- **Privacy:** no analytics, no ads, no network calls of its own. Notification, usage and screen-lock access are optional. The screen-lock permission (device admin, `force-lock` policy only) can lock the screen and nothing else.
 
 ### Owner (superadmin) account
 
@@ -89,6 +91,17 @@ Docker (no local Android SDK needed):
 ```bash
 docker compose run --rm build                         # tests + release APK in ./out
 ```
+
+### Which APK to install
+
+| Build | Command | Install from | What's different |
+|---|---|---|---|
+| **Sideload** (`Flowline-1.0.0-sideload.apk`) | `dotnet publish src/Flowline -c Release -p:FlowlineSideload=true` | Files app, browser, WhatsApp | No notification listener and no accessibility service, so no inline notification previews, inline reply or music card. Double-tap to lock uses the screen-lock (device admin) permission. |
+| **Full** (`Flowline-1.0.0-full.apk`) | `dotnet publish src/Flowline -c Release` | PC over USB: `adb install Flowline-1.0.0-full.apk` (or Play Store later) | Everything. |
+
+Why two builds: in India and several other countries, Google Play Protect's *enhanced fraud protection* blocks
+installs from browsers, messaging apps and file managers when an app declares notification-listener or
+accessibility services. Installs over ADB and from app stores are not blocked.
 
 Then on the phone: open Flowline → **Make Flowline your home screen**. Optional: allow notification access and usage access.
 

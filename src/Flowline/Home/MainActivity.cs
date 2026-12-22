@@ -329,11 +329,11 @@ public sealed class MainActivity : Activity
             case "search": ShowSearch(); break;
             case "drawer": ShowDrawer(); break;
             case "lock":
-                if (!FlowAccessibilityService.LockScreen())
+                if (!FlowAccessibilityService.LockScreen() && !FlowLockAdmin.LockNow(this))
                 {
                     var s = Sheet.Show(_root, "Double-tap to lock", GoHome);
-                    s.Body.AddView(Ui.Text(this, "Turn on “Flowline double-tap to lock” in Accessibility. Flowline only uses it to lock the screen.", 14, muted: true));
-                    s.Body.AddView(Ui.Button(this, "Open Accessibility settings", () => { s.Close(); Start(new Intent(Settings.ActionAccessibilitySettings)); }, primary: true));
+                    s.Body.AddView(Ui.Text(this, "Allow Flowline to lock the screen. It asks only for the screen-lock permission and can't do anything else.", 14, muted: true));
+                    s.Body.AddView(Ui.Button(this, "Allow screen lock", () => { s.Close(); Start(FlowLockAdmin.EnableIntent(this)); }, primary: true));
                 }
                 break;
             case "settings": OpenSettings(); break;
@@ -813,7 +813,7 @@ public sealed class MainActivity : Activity
                 s.Body.AddView(card);
             }
         }
-        else if (!FlowNotificationService.IsEnabled(this))
+        else if (FlowNotificationService.Available && !FlowNotificationService.IsEnabled(this))
             s.Item("Show notifications here", () => { s.Close(); Start(new Intent(Settings.ActionNotificationListenerSettings)); }, "Allow notification access for previews and replies");
 
         var shortcuts = FlowApp.Instance.Apps.Shortcuts(app);
@@ -978,8 +978,9 @@ public sealed class MainActivity : Activity
         var s = Sheet.Show(_root, "Welcome to Flowline");
         s.Body.AddView(Ui.Text(this, "A calm, one-handed home screen. Three quick steps:", 15, muted: true));
         s.Item("1 · Make Flowline your home screen", () => RequestHomeRole(), "So the Home button opens Flowline");
-        s.Item("2 · Allow notification access", () => Start(new Intent(Settings.ActionNotificationListenerSettings)), "Previews, badges, replies and the music card");
-        s.Item("3 · Allow usage access (optional)", () => Start(new Intent(Settings.ActionUsageAccessSettings)), "For Usage Breaker and screen time");
+        if (FlowNotificationService.Available)
+            s.Item("2 · Allow notification access", () => Start(new Intent(Settings.ActionNotificationListenerSettings)), "Previews, badges, replies and the music card");
+        s.Item((FlowNotificationService.Available ? "3" : "2") + " · Allow usage access (optional)", () => Start(new Intent(Settings.ActionUsageAccessSettings)), "For Usage Breaker and screen time");
         s.Body.AddView(Ui.Button(this, "Done", () => { FlowApp.Instance.UpdateSettings(x => x.OnboardingDone = true); s.Close(); }, primary: true));
         s.Closed += () => FlowApp.Instance.UpdateSettings(x => x.OnboardingDone = true);
     }
