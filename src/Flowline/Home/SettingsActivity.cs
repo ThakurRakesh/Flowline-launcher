@@ -379,7 +379,8 @@ public sealed class SettingsActivity : Activity
         Chips(acts.Select(a => (a.Item2, S.SwipeUpAction == a.Item1, (Action)(() => Change(s => s.SwipeUpAction = a.Item1)))));
         Section("Home");
         Toggle("Flow AI suggestions", "Learns on this phone which apps you open when, and shows them above your favourites", S.ShowSuggestions, (s, v) => s.ShowSuggestions = v);
-        Toggle("Notification previews", "Show the latest message under each favourite", S.ShowNotificationPreviews, (s, v) => s.ShowNotificationPreviews = v);
+        if (FlowNotificationService.Available)
+            Toggle("Notification previews", "Show the latest message under each favourite", S.ShowNotificationPreviews, (s, v) => s.ShowNotificationPreviews = v);
         Toggle("Headphone-aware", "Move music apps to the top when headphones connect", S.HeadsetMediaApps, (s, v) => s.HeadsetMediaApps = v);
         _body.AddView(Ui.Button(this, "Reset Flow AI learning", () => { FlowApp.Instance.Model.Stats.Clear(); FlowApp.Instance.ScheduleSave(); Ui.Toast(this, "Flow AI reset"); }));
     }
@@ -473,9 +474,12 @@ public sealed class SettingsActivity : Activity
     {
         Title("Permissions");
         Nav("Default home app", "Make Flowline open when you press Home", () => Open(new Intent(AndroidSettings.ActionHomeSettings)));
-        Nav("Notification access " + (FlowNotificationService.IsEnabled(this) ? "✓" : ""), "Previews, badges, direct reply, music card", () => Open(new Intent(AndroidSettings.ActionNotificationListenerSettings)));
+        if (FlowNotificationService.Available)
+            Nav("Notification access " + (FlowNotificationService.IsEnabled(this) ? "✓" : ""), "Previews, badges, direct reply, music card", () => Open(new Intent(AndroidSettings.ActionNotificationListenerSettings)));
+        else
+            Note("This is the sideload build: notification previews, inline reply and the music card are left out so Play Protect allows installing it from Files. Install the full build from a PC (ADB) or the Play Store to get them.");
         Nav("Usage access " + (Guards.HasUsageAccess(this) ? "✓" : ""), "Usage Breaker and screen time", () => Open(new Intent(AndroidSettings.ActionUsageAccessSettings)));
-        Nav("Double-tap to lock " + (FlowAccessibilityService.Current is not null ? "✓" : ""), "Accessibility service used only to lock the screen", () => Open(new Intent(AndroidSettings.ActionAccessibilitySettings)));
+        Nav("Double-tap to lock " + (FlowLockAdmin.IsActive(this) || FlowAccessibilityService.Current is not null ? "✓" : ""), "Screen-lock permission only (device admin: force-lock)", () => Open(FlowLockAdmin.EnableIntent(this)));
     }
 
     private void AboutPage()

@@ -1,0 +1,9 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <!-- Three flowing lines (the "flow" of one list), stacked like rows on a home screen -->
+  <path android:pathData="M30,42 C40,34 50,50 60,42 S74,36 78,40" android:strokeColor="#FFF8FAFC" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000" />
+  <path android:pathData="M30,55 C40,47 50,63 60,55 S74,49 78,53" android:strokeColor="#CCF8FAFC" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000" />
+  <path android:pathData="M30,68 C40,60 50,76 60,68 S70,63 72,65" android:strokeColor="#88F8FAFC" android:strokeWidth="5" android:strokeLineCap="round" android:fillColor="#00000000" />
+  <!-- golden droplet where the last line ends -->
+  <path android:pathData="M78.5,67m-3.5,0a3.5,3.5 0,1 1,7 0a3.5,3.5 0,1 1,-7 0" android:fillColor="#FFE0B07A" />
+</vector>

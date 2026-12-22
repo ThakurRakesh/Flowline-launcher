@@ -19,6 +19,9 @@
     <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
     <!-- Anti-tamper: SHA-256 of the release signing certificate (pass -p:FlowlineSignerSha256=...) -->
     <FlowlineSignerSha256 Condition="'$(FlowlineSignerSha256)' == ''"></FlowlineSignerSha256>
+    <!-- -p:FlowlineSideload=true → build without notification-listener and accessibility services, so
+         Play Protect's enhanced fraud protection does not block installs from Files / browsers. -->
+    <DefineConstants Condition="'$(FlowlineSideload)' == 'true'">$(DefineConstants);FLOWLINE_SIDELOAD</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
