@@ -102,4 +102,10 @@ public sealed class LauncherSettings
     public string SwipeUpAction { get; set; } = "search";
     public string? PinHash { get; set; }
     public bool OnboardingDone { get; set; }
+    /// <summary>
+    /// Summary: Version of the copyright notice the user accepted, 0 if never.
+    /// Working: Set by Accept on the copyright screen; saved encrypted with the other settings.
+    /// Purpose: Lets Legal.CopyrightNotice.MustShow show the notice only once per notice version.
+    /// </summary>
+    public int AcceptedCopyrightVersion { get; set; }
 }

@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationId>com.thakurrakesh.flowline</ApplicationId>
     <ApplicationTitle>Flowline</ApplicationTitle>
-    <ApplicationVersion>1</ApplicationVersion>
-    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <ApplicationDisplayVersion>1.0.2</ApplicationDisplayVersion>
     <RootNamespace>Flowline</RootNamespace>
     <!-- Size + reverse-engineering hardening: full trimming, R8 shrinking, release AOT -->
     <TrimMode>full</TrimMode>

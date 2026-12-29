@@ -72,6 +72,25 @@ public sealed class FlowApp : Application
         }
     }
 
+    /// <summary>
+    /// Summary: Saves the settings and model now instead of after the debounce.
+    /// Working: Cancels any pending debounced save and writes both encrypted files on a background task; errors are logged.
+    /// Purpose: Lets a screen show a loader until an important change (such as accepting the copyright notice) is on disk.
+    /// </summary>
+    public Task SaveNowAsync()
+    {
+        lock (_saveLock) { _pendingSave?.Cancel(); _pendingSave = null; }
+        return Task.Run(() =>
+        {
+            try
+            {
+                SecureStore.WriteText(this, "settings.bin", SettingsStore.Save(Settings));
+                SecureStore.WriteText(this, "model.bin", SettingsStore.SaveModel(Model));
+            }
+            catch (Exception ex) { Log("SaveNow", ex); }
+        });
+    }
+
     public static void Log(string where, Exception? ex) =>
         Android.Util.Log.Error("Flowline", $"{where}: {ex}");
 }

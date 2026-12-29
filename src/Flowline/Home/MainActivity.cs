@@ -26,7 +26,7 @@ namespace Flowline.Home;
     WindowSoftInputMode = SoftInput.AdjustResize, ScreenOrientation = ScreenOrientation.FullUser,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.SmallestScreenSize | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Density)]
 [IntentFilter(new[] { Intent.ActionMain }, Categories = new[] { Intent.CategoryHome, Intent.CategoryDefault, Intent.CategoryLauncher })]
-public sealed class MainActivity : Activity
+public sealed partial class MainActivity : Activity
 {
     public const string ActionManageWidgets = "com.thakurrakesh.flowline.MANAGE_WIDGETS";
     private FrameLayout _root = null!;
@@ -62,6 +62,9 @@ public sealed class MainActivity : Activity
 
         if (!IntegrityGuard.IsTrusted(this)) { ShowTampered(); return; }
 
+        // first launch (or a new notice version): the copyright screen covers the home screen until Accept
+        if (Flowline.Core.Legal.CopyrightNotice.MustShow(FlowApp.Instance.Settings.AcceptedCopyrightVersion)) Ui.Safe(ShowCopyright);
+
         ShowLoader("Loading your apps…");
         Task.Run(() =>
         {
@@ -71,7 +74,8 @@ public sealed class MainActivity : Activity
             HideLoader();
             SeedFavoritesIfEmpty();
             RefreshAll();
-            if (!FlowApp.Instance.Settings.OnboardingDone) Onboarding();
+            // onboarding waits until the copyright notice is accepted
+            if (!FlowApp.Instance.Settings.OnboardingDone) { if (_copyright is null) Onboarding(); else _afterCopyright = Onboarding; }
             if (Intent?.Action == ActionManageWidgets) _widgetCtl?.ShowManager(GoHome);
         }));
 
@@ -131,6 +135,7 @@ public sealed class MainActivity : Activity
     public override void OnBackPressed()
     {
         if (!_uiReady) return;
+        if (_copyright is not null) return; // Back stays on the copyright screen
         if (Sheet.CloseTop()) return;
         if (_search.Visibility == ViewStates.Visible) { HideSearch(); return; }
         if (_drawer.Visibility == ViewStates.Visible) { HideDrawer(); return; }
