@@ -13,6 +13,10 @@ on-device suggestion model.
 
 *Screenshots from the Android 11 emulator, Warm Linen · Day theme with the "Orbs" live motion.*
 
+## What's new
+
+- **1.0.2 (2026-12-29):** a **Copyright** screen on first launch, over the home screen, with **Accept** and **Exit**. It shows once (and again only if the notice changes); Accept saves with a spinner, then onboarding opens. Exit opens the phone's *Default home app* settings so you can pick another launcher; the phone is never left without a home screen. The phone Back button stays on the notice. [Change log](docs/changes/2026-12-29-v1.0.2-copyright-screen.md)
+
 ## Features
 
 **Home and apps**
@@ -96,8 +100,8 @@ docker compose run --rm build                         # tests + release APK in .
 
 | Build | Command | Install from | What's different |
 |---|---|---|---|
-| **Sideload** (`Flowline-1.0.0-sideload.apk`) | `dotnet publish src/Flowline -c Release -p:FlowlineSideload=true` | Files app, browser, WhatsApp | No notification listener and no accessibility service, so no inline notification previews, inline reply or music card. Double-tap to lock uses the screen-lock (device admin) permission. |
-| **Full** (`Flowline-1.0.0-full.apk`) | `dotnet publish src/Flowline -c Release` | PC over USB: `adb install Flowline-1.0.0-full.apk` (or Play Store later) | Everything. |
+| **Sideload** (`Flowline-1.0.2-sideload.apk`) | `dotnet publish src/Flowline -c Release -p:FlowlineSideload=true` | Files app, browser, WhatsApp | No notification listener and no accessibility service, so no inline notification previews, inline reply or music card. Double-tap to lock uses the screen-lock (device admin) permission. |
+| **Full** (`Flowline-1.0.2-full.apk`) | `dotnet publish src/Flowline -c Release` | PC over USB: `adb install Flowline-1.0.2-full.apk` (or Play Store later) | Everything. |
 
 Why two builds: in India and several other countries, Google Play Protect's *enhanced fraud protection* blocks
 installs from browsers, messaging apps and file managers when an app declares notification-listener or
