@@ -13,6 +13,24 @@ on-device suggestion model.
 
 *Screenshots from the Android 11 emulator, Warm Linen · Day theme with the "Orbs" live motion.*
 
+<!-- repo-overview:start -->
+## Overview
+
+| | |
+|---|---|
+| **Repository** | [Flowline-launcher](https://github.com/ThakurRakesh/Flowline-launcher) |
+| **What it does** | Calm, one-handed Android home screen with one list, a wave alphabet and notifications on the home screen. |
+| **Purpose** | Make a phone quick to use with one thumb and free of clutter. |
+| **Stack** | C#, .NET 10 for Android, xUnit |
+
+**Highlights**
+
+- Favourites list sized for one thumb
+- A to Z wave app drawer
+- Search with a calculator
+- Animated themes and offline app suggestions
+<!-- repo-overview:end -->
+
 ## What's new
 
 - **1.0.2 (2026-12-29):** a **Copyright** screen on first launch, over the home screen, with **Accept** and **Exit**. It shows once (and again only if the notice changes); Accept saves with a spinner, then onboarding opens. Exit opens the phone's *Default home app* settings so you can pick another launcher; the phone is never left without a home screen. The phone Back button stays on the notice. [Change log](docs/changes/2026-12-29-v1.0.2-copyright-screen.md)
